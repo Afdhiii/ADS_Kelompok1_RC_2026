@@ -1,0 +1,100 @@
+---
+title: "TUGAS BESAR_ADS_KELOMPOK 1_RC"
+author: "KELOMPOK 1 AYAM JAGO"
+date: "2026-12-10"
+output: html_document
+---
+
+```{r}
+
+data_ads <- read.csv("~/Downloads/Dataset Tugas Besar ADS - Nilai ADS perkelas.csv")
+
+ra <- na.omit(as.numeric(data_ads[[1]]))
+rc <- na.omit(as.numeric(data_ads[[3]]))
+# kelas RA
+n_ra    <- length(ra)
+mean_ra <- mean(ra)
+sd_ra   <- sd(ra)
+min_ra  <- min(ra)
+q1_ra   <- quantile(ra, 0.25)
+med_ra  <- median(ra)
+q3_ra   <- quantile(ra, 0.75)
+iqr_ra  <- IQR(ra)
+maks_ra <- max(ra)
+mod_ra  <- as.numeric(names(sort(table(ra), decreasing = TRUE))[1])
+
+# kelas Rc
+n_rc    <- length(rc)
+mean_rc <- mean(rc)
+sd_rc   <- sd(rc)
+min_rc  <- min(rc)
+q1_rc   <- quantile(rc, 0.25)
+med_rc  <- median(rc)
+q3_rc   <- quantile(rc, 0.75)
+iqr_rc  <- IQR(rc)
+maks_rc <- max(rc)
+mod_rc  <- as.numeric(names(sort(table(rc), decreasing = TRUE))[1])
+
+# Tabel 1
+tabel_1 <- data.frame(
+  Kelas   = c("RA", "RC"),
+  n       = c(n_ra, n_rc),
+  Mean    = round(c(mean_ra, mean_rc), 2),
+  SD      = round(c(sd_ra, sd_rc), 2),
+  Median  = c(med_ra, med_rc),
+  Modus   = c(mod_ra, mod_rc),
+  Min     = c(min_ra, min_rc),
+  Q1      = c(q1_ra, q1_rc),
+  Q3      = c(q3_ra, q3_rc),
+  IQR     = c(iqr_ra, iqr_rc),
+  Maks    = c(maks_ra, maks_rc)
+)
+print(tabel_1)
+
+pagar_bawah_ra <- q1_ra - 1.5 * iqr_ra
+pagar_atas_ra  <- q3_ra + 1.5 * iqr_ra
+outlier_ra     <- sort(ra[ra < pagar_bawah_ra | ra > pagar_atas_ra])
+
+pagar_bawah_rc <- q1_rc - 1.5 * iqr_rc
+pagar_atas_rc  <- q3_rc + 1.5 * iqr_rc
+outlier_rc     <- sort(rc[rc < pagar_bawah_rc | rc > pagar_atas_rc])
+
+cat("Outlier RA (Total =", length(outlier_ra), "):", outlier_ra, "\n")
+cat("Outlier RC (Total =", length(outlier_rc), "):", outlier_rc, "\n\n")
+
+sk_mean_ra <- t.test(ra, conf.level = 0.95)$conf.int
+sk_mean_rc <- t.test(rc, conf.level = 0.95)$conf.int
+
+sk_sd_ra <- c(
+  sqrt((n_ra - 1) * var(ra) / qchisq(0.975, df = n_ra - 1)),
+  sqrt((n_ra - 1) * var(ra) / qchisq(0.025, df = n_ra - 1))
+)
+sk_sd_rc <- c(
+  sqrt((n_rc - 1) * var(rc) / qchisq(0.975, df = n_rc - 1)),
+  sqrt((n_rc - 1) * var(rc) / qchisq(0.025, df = n_rc - 1))
+)
+
+cat("SK 95% Mean RA :", round(sk_mean_ra, 2), "\n")
+cat("SK 95% Mean RC :", round(sk_mean_rc, 2), "\n")
+cat("SK 95% SD RA   :", round(sk_sd_ra, 2), "\n")
+cat("SK 95% SD RC   :", round(sk_sd_rc, 2), "\n\n")
+
+uji_welch   <- t.test(ra, rc, var.equal = FALSE, conf.level = 0.95)
+selisih_avg <- mean_ra - mean_rc
+sk_welch    <- uji_welch$conf.int
+
+cat("Selisih Rata-rata (RA - RC) :", round(selisih_avg, 2), "\n")
+cat("SK 95% Selisih (Welch)      :", round(sk_welch, 2), "\n")
+
+# visualisasi boxplot
+boxplot(
+  ra, rc,
+  names = c("Kelas RA", "Kelas RC"),
+  col   = c("#9B1B1B", "#E8631A"),
+  main  = "Sebaran Nilai Akhir ADS Kelas RA dan RC",
+  ylab  = "Nilai Akhir ADS",
+  xlab  = "Kelompok Populasi",
+  ylim  = c(0, 100)
+)
+grid(nx = NA, ny = NULL, lty = 2, col = "gray75")
+```
